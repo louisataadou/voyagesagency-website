@@ -66,12 +66,28 @@
       })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
         .then(function (res) {
-          if (res.ok && res.body.success) {
-            form.reset();
-            status.textContent = 'Thank you. Your inquiry has been sent, and we will be in touch shortly.';
-          } else {
-            fail(res.status >= 500 ? '' : res.body.message);
-          }
+          if (!(res.ok && res.body.success)) { fail(res.body && res.body.message); return; }
+          if (!res.body.endpoint) { form.reset(); status.textContent = 'Thank you. Your inquiry has been sent, and we will be in touch shortly.'; return; }
+          return fetch(res.body.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              name: form.name.value,
+              email: form.email.value,
+              journey_details: form.journey_details.value,
+              _subject: 'New website inquiry from ' + form.name.value,
+              _replyto: form.email.value,
+              _template: 'table',
+              _captcha: 'false'
+            })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (String(j.success) === 'true') {
+                form.reset();
+                status.textContent = 'Thank you. Your inquiry has been sent, and we will be in touch shortly.';
+              } else { fail(''); }
+            });
         })
         .catch(function () { fail(''); })
         .finally(function () {

@@ -38,5 +38,5 @@ Double-click `index.html` to open it in your browser. (The form only sends once 
 ## Inquiry form security
 The form posts to `/api/inquiry` (`functions/api/inquiry.js`), which drops bot submissions (hidden spam-trap field),
 verifies Cloudflare Turnstile (secret in the Pages env var `TURNSTILE_SECRET_KEY`), rejects messages containing links,
-then forwards clean inquiries to FormSubmit, which emails contact@voyagesagency.com.
+then hands back the FormSubmit endpoint; the browser sends the inquiry to FormSubmit (it throttles Cloudflare server IPs), which emails contact@voyagesagency.com.
 The Turnstile site key is in `index.html` (`data-sitekey`). Changing env vars needs a new deploy to take effect.

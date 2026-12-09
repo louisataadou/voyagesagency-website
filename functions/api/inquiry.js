@@ -7,7 +7,8 @@
  *   2. Cloudflare Turnstile "are you human?" check, once TURNSTILE_SECRET_KEY is set.
  *   3. No links in the name or message (scams almost always include one).
  *   4. Basic sanity checks: valid email, sensible lengths.
- * Clean inquiries are forwarded to FormSubmit, which emails them to contact@voyagesagency.com.
+ * Clean inquiries get the FormSubmit endpoint back; the browser then sends them to FormSubmit,
+ * which emails them to contact@voyagesagency.com.
  *
  * Settings (Cloudflare dashboard > Workers & Pages > voyagesagency-website > Settings > Variables and Secrets):
  *   TURNSTILE_SECRET_KEY  (secret)  Turnstile secret key. When it is missing, the Turnstile step is skipped.
@@ -74,29 +75,11 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, message: 'For your security, messages with links can’t be sent. Please remove any links and try again.' }, 400);
   }
 
-  // Forward the clean inquiry to the inbox.
-  const origin = new URL(request.url).origin;
-  let res;
-  try {
-    res = await fetch(env.FORMSUBMIT_ENDPOINT || DEFAULT_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Origin': origin, 'Referer': origin + '/' },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        journey_details: details,
-        _subject: 'New website inquiry from ' + name,
-        _replyto: email,
-        _template: 'table',
-        _captcha: 'false'
-      })
-    });
-    const body = await res.json();
-    if (res.ok && String(body.success) === 'true') return json({ success: true });
-    return json({ success: false, message: body.message || 'Sending failed.' }, 502);
-  } catch (e) {
-    return json({ success: false, message: 'Sending failed.' }, 502);
-  }
+  // Passed every check. The visitor's browser sends the email through FormSubmit itself
+  // (FormSubmit throttles requests coming from Cloudflare's shared servers). The endpoint is
+  // only handed out after the checks pass; set FORMSUBMIT_ENDPOINT to FormSubmit's private
+  // alias (from its activation email) so the inbox address isn't the endpoint.
+  return json({ success: true, endpoint: env.FORMSUBMIT_ENDPOINT || DEFAULT_ENDPOINT });
 }
 
 export function onRequest() {
