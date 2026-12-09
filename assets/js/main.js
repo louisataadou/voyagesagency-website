@@ -24,47 +24,57 @@
     items.forEach(function (el) { el.classList.add('is-visible'); });
   }
 
-  // 3) Inquiry form: sends the message by email through FormSubmit (formsubmit.co).
+  // 3) Inquiry form: sent to /api/inquiry, which checks it for spam on the server
+  //    (spam trap, Turnstile, link filter) and then emails it to contact@ via FormSubmit.
   var form = document.getElementById('inquiry-form');
   if (form) {
     var status = form.querySelector('.form__status');
     var button = form.querySelector('button[type="submit"]');
+    var captcha = form.querySelector('.cf-turnstile');
+    if (captcha && captcha.getAttribute('data-sitekey')) {
+      var ts = document.createElement('script');
+      ts.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      ts.async = true; ts.defer = true;
+      document.head.appendChild(ts);
+    }
+    var fail = function (msg) {
+      status.textContent = msg || '';
+      if (!msg) status.innerHTML = 'Sorry, something went wrong. Please email <a href="mailto:contact@voyagesagency.com" style="text-decoration:underline">contact@voyagesagency.com</a>.';
+    };
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (!form.checkValidity()) {
         status.textContent = 'Please fill in your name, a valid email, and your journey details.';
         return;
       }
-      if (form._honey && form._honey.value) return; // spam bot
+      var tokenField = form.querySelector('[name="cf-turnstile-response"]');
       button.disabled = true;
       status.textContent = 'Sending…';
-      var data = {
-        name: form.name.value,
-        email: form.email.value,
-        journey_details: form.journey_details.value,
-        _subject: 'New website inquiry from ' + form.name.value,
-        _replyto: form.email.value,
-        _template: 'table',
-        _captcha: 'false'
-      };
-      fetch('https://formsubmit.co/ajax/' + form.getAttribute('data-email'), {
+      fetch('/api/inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          name: form.name.value,
+          email: form.email.value,
+          journey_details: form.journey_details.value,
+          _honey: form._honey ? form._honey.value : '',
+          turnstile_token: tokenField ? tokenField.value : ''
+        })
       })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
         .then(function (res) {
-          if (res.ok && String(res.body.success) === 'true') {
+          if (res.ok && res.body.success) {
             form.reset();
             status.textContent = 'Thank you. Your inquiry has been sent, and we will be in touch shortly.';
           } else {
-            throw new Error(res.body && res.body.message);
+            fail(res.status >= 500 ? '' : res.body.message);
           }
         })
-        .catch(function () {
-          status.innerHTML = 'Sorry, something went wrong. Please email <a href="mailto:contact@voyagesagency.com" style="text-decoration:underline">contact@voyagesagency.com</a>.';
-        })
-        .finally(function () { button.disabled = false; });
+        .catch(function () { fail(''); })
+        .finally(function () {
+          button.disabled = false;
+          if (window.turnstile && captcha) { try { window.turnstile.reset(captcha); } catch (e) {} }
+        });
     });
   }
 
