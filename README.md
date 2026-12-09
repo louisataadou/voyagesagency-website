@@ -34,3 +34,9 @@ Click it once and every later inquiry arrives by email.
 ## Preview on your computer
 
 Double-click `index.html` to open it in your browser. (The form only sends once the site is online.)
+
+## Inquiry form security
+The form posts to `/api/inquiry` (`functions/api/inquiry.js`), which drops bot submissions (hidden spam-trap field),
+verifies Cloudflare Turnstile (secret in the Pages env var `TURNSTILE_SECRET_KEY`), rejects messages containing links,
+then forwards clean inquiries to FormSubmit, which emails contact@voyagesagency.com.
+The Turnstile site key is in `index.html` (`data-sitekey`). Changing env vars needs a new deploy to take effect.
