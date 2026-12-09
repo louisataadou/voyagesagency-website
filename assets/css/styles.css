@@ -239,6 +239,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   .h-section { font-size: 40px; }
   .cards3, .quotes, .priv-grid, .dest-grid, .net-grid, .steps { grid-template-columns: 1fr; }
   .service { min-height: 0; }
+  .founder__photo { height: auto; aspect-ratio: 854 / 1050; }
   .why h2 { font-size: 54px; }
   .network-box, .dark-box { padding: 32px 22px; }
   .network-box h3 { font-size: 32px; }
