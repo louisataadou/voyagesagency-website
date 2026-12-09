@@ -31,6 +31,9 @@
     var status = form.querySelector('.form__status');
     var button = form.querySelector('button[type="submit"]');
     var captcha = form.querySelector('.cf-turnstile');
+    // The check is invisible for most visitors; give it room only when it asks for a click.
+    window.vaCaptchaShown = function () { if (captcha) captcha.classList.add('is-shown'); };
+    window.vaCaptchaHidden = function () { if (captcha) captcha.classList.remove('is-shown'); };
     if (captcha && captcha.getAttribute('data-sitekey')) {
       var ts = document.createElement('script');
       ts.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
