@@ -12,6 +12,8 @@
  *
  * Settings (Cloudflare dashboard > Workers & Pages > voyagesagency-website > Settings > Variables and Secrets):
  *   TURNSTILE_SECRET_KEY  (secret)  Turnstile secret key. When it is missing, the Turnstile step is skipped.
+ *   RESEND_API_KEY        (secret)  Resend API key. When set, the email is sent from the server (recommended).
+ *   INQUIRY_TO / RESEND_FROM (optional) recipient and sender for Resend.
  *   FORMSUBMIT_ENDPOINT   (optional) e.g. https://formsubmit.co/ajax/<your random FormSubmit alias>
  */
 
@@ -75,7 +77,31 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, message: 'For your security, messages with links can’t be sent. Please remove any links and try again.' }, 400);
   }
 
-  // Passed every check. The visitor's browser sends the email through FormSubmit itself
+  // Passed every check. Preferred: send the email from here with Resend, so nothing can skip
+  // these checks. Needs RESEND_API_KEY (secret) in the Pages settings.
+  if (env.RESEND_API_KEY) {
+    const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    try {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: env.RESEND_FROM || 'Voyages Agency Website <onboarding@resend.dev>',
+          to: [env.INQUIRY_TO || 'contact@voyagesagency.com'],
+          reply_to: email,
+          subject: 'New website inquiry from ' + name,
+          text: 'Name: ' + name + '\nEmail: ' + email + '\n\nJourney details:\n' + details,
+          html: '<p><b>Name:</b> ' + esc(name) + '<br><b>Email:</b> ' + esc(email) + '</p><p><b>Journey details:</b><br>' + esc(details).replace(/\n/g, '<br>') + '</p>'
+        })
+      });
+      if (r.ok) return json({ success: true });
+      return json({ success: false, message: 'Sending failed.' }, 502);
+    } catch (e) {
+      return json({ success: false, message: 'Sending failed.' }, 502);
+    }
+  }
+
+  // Fallback (no Resend key yet). The visitor's browser sends the email through FormSubmit itself
   // (FormSubmit throttles requests coming from Cloudflare's shared servers). The endpoint is
   // only handed out after the checks pass; set FORMSUBMIT_ENDPOINT to FormSubmit's private
   // alias (from its activation email) so the inbox address isn't the endpoint.
