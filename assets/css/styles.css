@@ -314,7 +314,8 @@ ul { list-style: none; margin: 0; padding: 0; }
   .net__body { padding: 28px; }
   .net h3 { font-size: 32px; line-height: 1.06; }
   .net ul { margin-top: 17px; }
-  .more-box { padding: 47px 55px; margin-top: 56px; }
+  .dest, .net { border: 0; box-shadow: 0 0 0 1px var(--line); }
+  .more-box { padding: 47px 55px; margin-top: 36px; }
   .more-box h3 { font-size: 46px; }
 
   /* Reviews */
@@ -331,11 +332,14 @@ ul { list-style: none; margin: 0; padding: 0; }
   .contact__grid { grid-template-columns: 1fr; gap: 32px; }
   .contact h2 { font-size: 44px; margin-top: 24px; }
   .contact .btn { margin-top: 25px; }
+  .form { padding: 29px; }
   .form h3 { font-size: 28px; line-height: 1.08; }
+  .form .btn { margin-top: 14px; }
 
   /* Footer */
   .footer { padding: 48px 24px 48px; }
   .footer__top { flex-direction: column; gap: 24px; }
+  .footer__brand p:first-child { line-height: 1.2; }
   .footer__brand p:last-child { max-width: none; }
   .footer__bottom { flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 27px; }
 }
