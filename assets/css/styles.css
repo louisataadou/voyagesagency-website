@@ -21,7 +21,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 0; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
@@ -38,6 +38,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 .band--white { background: var(--white); }
 .band--sand { background: var(--sand); }
 .process { padding-bottom: 129px; }
+/* Menu links land exactly where they do on the original site */
+#about { scroll-margin-top: -2px; }
+#services { scroll-margin-top: 27px; }
+#contact { scroll-margin-top: 3px; }
 .band--dark { background: var(--ink); }
 .band--why { padding: 92px 40px 120px; }
 .inner { max-width: 1240px; margin: 0 auto; }
