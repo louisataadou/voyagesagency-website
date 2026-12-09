@@ -1,13 +1,17 @@
 // Voyages Agency: website inquiry mailer.
 // Paste this into a new project at script.google.com (signed in to the Google account that owns
 // contact@voyagesagency.com), then Deploy > New deployment > Web app,
-// Execute as: Me, Who has access: Anyone. Put the web app URL in Cloudflare as the secret APPS_SCRIPT_URL.
+// Execute as: Me, Who has access: Anyone. Put the web app URL plus ?key=<KEY> in Cloudflare as the secret APPS_SCRIPT_URL.
 // The website checks every inquiry for spam before it calls this.
 
-var TO = 'contact@voyagesagency.com';
+var TO = 'contact@voyagesagency.com';   // fixed recipient; never taken from the request
+var KEY = 'REPLACE_WITH_YOUR_KEY';         // shared secret; must match ?key= on APPS_SCRIPT_URL in Cloudflare
 
 function doPost(e) {
   var out = { success: false };
+  if (!e || !e.parameter || e.parameter.key !== KEY) {
+    return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  }
   try {
     var d = JSON.parse(e.postData.contents);
     var name = String(d.name || '').slice(0, 120);
