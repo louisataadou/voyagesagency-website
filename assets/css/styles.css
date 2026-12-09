@@ -79,7 +79,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .founder__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .founder__photo { border-radius: 30px; overflow: hidden; height: 710px; }
 .founder__photo picture { display: block; height: 100%; }
-.founder__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.founder__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 27%; }
 .founder__eyebrow { font-size: 25px; letter-spacing: 0.18em; }
 .founder h2 { margin-top: 20px; }
 .founder__text { font-size: 20px; line-height: 1.7; color: var(--ink); text-align: center; max-width: 532px; margin-top: 34px; }
