@@ -40,3 +40,5 @@ The form posts to `/api/inquiry` (`functions/api/inquiry.js`), which drops bot s
 verifies Cloudflare Turnstile (secret in the Pages env var `TURNSTILE_SECRET_KEY`), rejects messages containing links,
 then hands back the FormSubmit endpoint; the browser sends the inquiry to FormSubmit (it throttles Cloudflare server IPs), which emails contact@voyagesagency.com.
 The Turnstile site key is in `index.html` (`data-sitekey`). Changing env vars needs a new deploy to take effect.
+Current sender (Dec 2026): Google Apps Script web app in the contact@ Google account (`google-apps-script/inquiry-mailer.gs`),
+URL + `?key=` stored in the Pages secret `APPS_SCRIPT_URL`. The script only ever mails contact@ and rejects requests without the key.
