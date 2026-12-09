@@ -60,7 +60,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .nav__links a:hover, .nav__logo:hover { color: var(--gold); }
 
 /* ---------- Hero ---------- */
-.hero { max-width: var(--wrap); margin: 0 auto; padding: 28px 40px 116px; }
+.hero { max-width: var(--wrap); margin: 0 auto; padding: 51px 40px 92px; }
 .hero__grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
 .hero__eyebrow { font-size: 28px; line-height: 1.2; letter-spacing: 0.18em; margin-top: 24px; }
 .hero h1 { font-family: var(--serif); font-weight: 500; font-size: 88px; line-height: 0.95; letter-spacing: -0.045em; color: var(--ink); margin-top: 26px; }
