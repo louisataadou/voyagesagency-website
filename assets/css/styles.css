@@ -186,8 +186,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .form input::placeholder, .form textarea::placeholder { color: rgba(251, 248, 241, 0.5); }
 .form input:focus, .form textarea:focus { border-color: var(--gold-light); }
 .form .btn { width: 100%; margin-top: 14px; }
-.form .form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .form__hp { position: absolute; left: -9999px; }
+.form__status:empty { display: none; }
 .form__status { min-height: 20px; margin-top: 14px; font-size: 14px; color: var(--gold-light); text-align: center; }
 
 /* ---------- Footer ---------- */
