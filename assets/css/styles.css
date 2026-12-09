@@ -349,3 +349,15 @@ ul { list-style: none; margin: 0; padding: 0; }
 h1, h2, .hero__lead, .why__intro, .network-box h3, .network-box p, .privileges__intro,
 .dark-box h3, .dark-box p, .dest__body p, .network-head p, .net__body h3, .net__body p,
 .more-box h3, .more-box p { text-wrap: balance; }
+
+/* ---------- Legal pages (privacy, terms) ---------- */
+.legal { max-width: 760px; margin: 0 auto; padding: 80px 40px 40px; color: var(--ink); }
+.legal h1 { margin-bottom: 12px; }
+.legal__date { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+.legal h2 { font-family: var(--serif); font-weight: 500; font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 36px 0 12px; }
+.legal p, .legal li { font-size: 17px; line-height: 1.65; }
+.legal p + p { margin-top: 12px; }
+.legal ul { padding-left: 22px; margin: 8px 0 0; list-style: disc; }
+.legal li + li { margin-top: 6px; }
+.legal a { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 809px) { .legal { padding: 48px 24px 24px; } .legal h2 { font-size: 24px; } }
