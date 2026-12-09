@@ -109,8 +109,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 .dark-box h3 { font-family: var(--serif); font-weight: 500; font-size: 44px; line-height: 1.08; letter-spacing: -0.03em; color: var(--cream); }
 .dark-box p { font-size: 19px; line-height: 1.75; color: rgba(251, 248, 241, 0.76); margin-top: 18px; }
 .partners { max-width: 1040px; margin: 56px auto 0; }
-.partners__strip { margin-top: 24px; background: var(--cream); border: 1px solid var(--line); border-radius: 24px; padding: 10px 0; }
-.partners__strip .ticker__track img { width: 170px; height: 70px; object-fit: contain; padding: 0 10px; }
+.partners__strip { margin-top: 22px; background: var(--cream); border-radius: 26px; padding: 17px 0; }
+.partners__strip .ticker__track { gap: 18px; --half-gap: 9px; }
+.partners__strip .ticker__track img { width: 170px; height: 70px; object-fit: cover; border-radius: 16px; }
 .partners__strip .ticker__track img.is-square { width: 150px; }
 
 /* ---------- Tickers (auto-scrolling image rows) ---------- */
@@ -118,7 +119,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .ticker__track { display: flex; width: max-content; gap: 6px; animation: ticker var(--speed, 60s) linear infinite; }
 .ticker--reverse .ticker__track { animation-direction: reverse; }
 .ticker:hover .ticker__track { animation-play-state: paused; }
-@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 3px)); } }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(calc(-50% - var(--half-gap, 3px))); } }
 @media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
 
 /* ---------- How it works ---------- */
@@ -253,3 +254,8 @@ ul { list-style: none; margin: 0; padding: 0; }
   .footer { padding: 50px 20px 30px; }
   .footer__top, .footer__bottom { flex-direction: column; align-items: flex-start; }
 }
+
+/* Balanced line breaks, matching the original site */
+h1, h2, .hero__lead, .why__intro, .network-box h3, .network-box p, .privileges__intro,
+.dark-box h3, .dark-box p, .dest__body p, .network-head p, .net__body h3, .net__body p,
+.more-box h3, .more-box p { text-wrap: balance; }
