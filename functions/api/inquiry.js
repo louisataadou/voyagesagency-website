@@ -12,6 +12,7 @@
  *
  * Settings (Cloudflare dashboard > Workers & Pages > voyagesagency-website > Settings > Variables and Secrets):
  *   TURNSTILE_SECRET_KEY  (secret)  Turnstile secret key. When it is missing, the Turnstile step is skipped.
+ *   APPS_SCRIPT_URL       (secret)  Google Apps Script web app URL (sends from her Google account). Preferred.
  *   RESEND_API_KEY        (secret)  Resend API key. When set, the email is sent from the server (recommended).
  *   INQUIRY_TO / RESEND_FROM (optional) recipient and sender for Resend.
  *   FORMSUBMIT_ENDPOINT   (optional) e.g. https://formsubmit.co/ajax/<your random FormSubmit alias>
@@ -77,7 +78,25 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, message: 'For your security, messages with links can’t be sent. Please remove any links and try again.' }, 400);
   }
 
-  // Passed every check. Preferred: send the email from here with Resend, so nothing can skip
+  // Passed every check. Option A: send through Louisa's own Google account (Apps Script web app,
+  // see google-apps-script/inquiry-mailer.gs). Needs APPS_SCRIPT_URL (secret) in the Pages settings.
+  if (env.APPS_SCRIPT_URL) {
+    try {
+      const r = await fetch(env.APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, email: email, journey_details: details }),
+        redirect: 'follow'
+      });
+      const body = await r.json().catch(() => ({}));
+      if (r.ok && body.success) return json({ success: true });
+      return json({ success: false, message: 'Sending failed.' }, 502);
+    } catch (e) {
+      return json({ success: false, message: 'Sending failed.' }, 502);
+    }
+  }
+
+  // Option B: send the email from here with Resend, so nothing can skip
   // these checks. Needs RESEND_API_KEY (secret) in the Pages settings.
   if (env.RESEND_API_KEY) {
     const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
